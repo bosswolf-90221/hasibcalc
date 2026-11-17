@@ -378,3 +378,33 @@ describe('weeks to months (calcWeeks)', () => {
     expect(calcWeeks({ amount: 3, unit: 'months', startDate: 'x' }).ok).toBe(false);
   });
 });
+
+import { calendarMonths, monthDays, hijriSpans, occasions } from '../src/lib/hijri-calendar';
+import { fromHijri } from '../src/lib/calc/hijri';
+describe('hijri calendar pages (lib/hijri-calendar)', () => {
+  test('covers January 2026 to December 2027', () => {
+    const m = calendarMonths();
+    expect(m.length).toBe(24);
+    expect(m[0].key).toBe('2026-01');
+    expect(m[23].key).toBe('2027-12');
+  });
+  test('matches Umm al-Qura: 25 November 2026 = 15 Jumada al-Akhirah 1448', () => {
+    const d = monthDays({ y: 2026, m: 11 });
+    expect(d.length).toBe(30);
+    expect(d[24].h).toEqual({ year: 1448, month: 6, day: 15 });
+    expect(d[24].weekday).toBe('الأربعاء');
+  });
+  test('lists the Hijri months in a Gregorian month with their start dates', () => {
+    const s = hijriSpans(monthDays({ y: 2026, m: 11 }));
+    expect(s.map((x) => x.month)).toEqual([5, 6]);
+    expect(s[1].startsHere).toBe(true);
+    expect(s[1].startIso).toBe('2026-11-11');
+  });
+  test('finds UAE National Day and the Ramadan 1448 start', () => {
+    const dec = occasions(monthDays({ y: 2026, m: 12 }));
+    expect(dec.some((o) => o.iso === '2026-12-02' && o.name.includes('55'))).toBe(true);
+    const all = calendarMonths().flatMap((c) => occasions(monthDays(c)));
+    const ram = all.find((o) => o.name === 'أول أيام رمضان 1448')!;
+    expect(ram.iso).toBe(fromHijri({ year: 1448, month: 9, day: 1 })!.toISOString().slice(0, 10));
+  });
+});

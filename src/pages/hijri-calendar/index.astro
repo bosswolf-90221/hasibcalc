@@ -1,0 +1,30 @@
+---
+import Page from '../../layouts/Page.astro';
+import { calendarMonths, monthDays, hijriSpans, gName, G_MONTHS } from '../../lib/hijri-calendar';
+
+const months = calendarMonths().map((c) => {
+  const s = hijriSpans(monthDays(c));
+  return { c, hijri: `${s.map((x) => x.name).join(' – ')} ${[...new Set(s.map((x) => x.year))].join(' و')} هـ` };
+});
+const years = [...new Set(months.map((x) => x.c.y))];
+---
+<Page title="التقويم الهجري 2026 و2027: كل شهر ميلادي بالهجري" description="تقويم كل شهر ميلادي من يناير 2026 إلى ديسمبر 2027 يوماً بيوم بالتاريخ الهجري (أم القرى)، مع بداية كل شهر هجري ومواعيد رمضان والعيدين." path="/hijri-calendar/" crumb="التقويم الهجري" heading="التقويم الهجري لكل شهر ميلادي" lede="اختر الشهر الميلادي، فتجد كل يوم فيه وما يوافقه بالتاريخ الهجري بتقويم أم القرى، مع بداية الأشهر الهجرية والمناسبات.">
+  {years.map((y) => <>
+    <h2>{y}</h2>
+    <ul class="cal-index">
+      {months.filter((x) => x.c.y === y).map((x) => <li><a href={`/hijri-calendar/${x.c.key}/`}><b>{G_MONTHS[x.c.m - 1]}</b><span>{x.hijri}</span></a></li>)}
+    </ul>
+  </>)}
+  <h2>لماذا يتغير الشهر الهجري المقابل كل سنة؟</h2>
+  <p>السنة الهجرية قمرية، وطولها 354 أو 355 يوماً، أي أقصر من السنة الميلادية بنحو 11 يوماً. لذلك يأتي كل شهر هجري قبل موعده في السنة الماضية بنحو 11 يوماً: رمضان 1447 بدأ في 18 فبراير 2026، ورمضان 1448 يبدأ في 8 فبراير 2027، ورمضان 1449 في 28 يناير 2028 بتقويم أم القرى. ولهذا لا يكفي أن تحفظ أن شهراً ميلادياً يوافق شهراً هجرياً بعينه، بل تحتاج إلى تقويم السنة نفسها.</p>
+  <h2>كيف تقرأ صفحة الشهر؟</h2>
+  <p>في كل صفحة جدول بأيام الشهر الميلادي، وبجانب كل يوم اسمه وما يوافقه بالهجري. الصف الملوّن هو أول يوم في شهر هجري جديد، وتحت الجدول قائمة بالأشهر الهجرية في ذلك الشهر وعدد أيام كل منها، ثم المناسبات مثل رمضان والعيدين واليوم الوطني الإماراتي إن وقعت فيه.</p>
+  <p>لتحويل تاريخ واحد من الميلادي إلى الهجري أو العكس، استعمل <a class="link" href="/hijri/">حاسبة التاريخ الهجري</a>. ونحسب التواريخ بتقويم أم القرى، وقد يختلف إعلان بداية رمضان والعيدين بالرؤية يوماً واحداً.</p>
+</Page>
+
+<style>
+  .cal-index { list-style: none; padding: 0; margin: 0 0 var(--s-6); display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-3); }
+  .cal-index a { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: var(--s-3); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; }
+  .cal-index a:hover { border-color: var(--accent); }
+  .cal-index span { font-size: var(--t-small); color: var(--ink-soft); }
+</style>

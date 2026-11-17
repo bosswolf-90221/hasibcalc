@@ -1,0 +1,79 @@
+---
+import Page from '../../layouts/Page.astro';
+import Faq from '../../components/Faq.astro';
+import { calendarMonths, monthDays, hijriSpans, occasions, neighbours, gName, hName, G_MONTHS } from '../../lib/hijri-calendar';
+import { arDate } from '../../lib/format';
+
+export function getStaticPaths() {
+  return calendarMonths().map((c) => ({ params: { ym: c.key }, props: { c } }));
+}
+const { c } = Astro.props;
+const days = monthDays(c);
+const first = days[0], last = days[days.length - 1];
+const spans = hijriSpans(days);
+const occ = occasions(days);
+const { prev, next } = neighbours(c);
+const name = gName(c);
+const starts = spans.filter((s) => s.startsHere);
+const fridays = days.filter((d) => d.weekday === 'الجمعة').length;
+const title = `${name} بالهجري: تقويم الشهر يوماً بيوم`;
+const description = `تقويم ${name} يوماً بيوم بالتاريخ الهجري (أم القرى): يبدأ في ${hName(first.h)} وينتهي في ${hName(last.h)}، مع بداية كل شهر هجري والمناسبات.`;
+const mid = days[Math.min(24, days.length - 1)];
+const faq = [
+  { q: `${name} يوافق أي شهر هجري؟`, a: `${name} يقع بين ${spans.map((s) => `${s.name} ${s.year}`).join(' و')} هـ. يبدأ في ${hName(first.h)}، وينتهي في ${hName(last.h)}.` },
+  ...starts.map((s) => ({ q: `متى يبدأ شهر ${s.name} ${s.year} هـ؟`, a: `يبدأ ${s.name} ${s.year} هـ يوم ${days.find((d) => d.iso === s.startIso)!.weekday} ${arDate(s.startIso)} بتقويم أم القرى، وعدد أيامه ${s.length} يوماً. وقد يختلف الإعلان بالرؤية يوماً واحداً.` })),
+  { q: `${mid.day} ${G_MONTHS[c.m - 1]} ${c.y} كم يوافق هجري؟`, a: `يوافق ${mid.weekday} ${hName(mid.h)} بتقويم أم القرى. وتجد كل أيام الشهر في الجدول أعلاه.` },
+];
+---
+<Page title={title} description={description} path={`/hijri-calendar/${c.key}/`} crumb={name + ' بالهجري'} heading={title} lede={`كل يوم من ${name} وما يوافقه بالتاريخ الهجري، بتقويم أم القرى الرسمي في السعودية.`}>
+  <div class="example">
+    <p><strong>الجواب المختصر:</strong> يبدأ {name} في <strong>{first.weekday} {hName(first.h)}</strong>، وينتهي في <strong>{last.weekday} {hName(last.h)}</strong>.{starts.length > 0 && <> ويبدأ فيه {starts.map((s, i) => <>{i > 0 && ' و'}شهر <strong>{s.name} {s.year} هـ</strong> يوم {arDate(s.startIso)}</>)}.</>}</p>
+  </div>
+
+  <h2>{name} بالهجري يوماً بيوم</h2>
+  <p>عدد أيام الشهر {days.length} يوماً، وفيه {fridays} أيام جمعة. ويتغير الشهر الهجري في الصف الملوّن.</p>
+  <div class="scroll-x"><table class="ledger" data-cal>
+    <thead><tr><th>التاريخ الميلادي</th><th>اليوم</th><th>يوافق بالهجري</th></tr></thead>
+    <tbody>{days.map((d) => <tr class={d.h.day === 1 ? 'fri' : undefined} data-iso={d.iso}><td>{d.day} {G_MONTHS[c.m - 1]}</td><td>{d.weekday}</td><td>{hName(d.h)}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2>الأشهر الهجرية في {name}</h2>
+  <ul>
+    {spans.map((s) => <li><strong>{s.name} {s.year} هـ</strong>: {s.length} يوماً، {s.startsHere ? 'يبدأ' : 'بدأ'} يوم {arDate(s.startIso)}.</li>)}
+  </ul>
+
+  {occ.length > 0 && <>
+    <h2>مناسبات {name}</h2>
+    <ul>
+      {occ.map((o) => <li><strong>{arDate(o.iso)}</strong>: {o.href ? <a class="link" href={o.href}>{o.name}</a> : o.name}{o.hijri && ' (المتوقع بتقويم أم القرى)'}.</li>)}
+    </ul>
+  </>}
+
+  <h2>هل التاريخ دقيق؟</h2>
+  <p>نحسب التواريخ بتقويم أم القرى، وهو التقويم الرسمي في السعودية. بداية الشهر الهجري فيه محسوبة فلكياً، أما بداية رمضان والعيدين فتُعلن بالرؤية، وقد تختلف يوماً واحداً. ولتحويل أي تاريخ آخر استعمل <a class="link" href="/hijri/">حاسبة التاريخ الهجري</a>، ولعدّ الأيام بين تاريخين استعمل <a class="link" href="/days-between/">حاسبة الأيام بين تاريخين</a>.</p>
+
+  <nav class="cal-nav" aria-label="الأشهر الأخرى">
+    {prev ? <a class="link" href={`/hijri-calendar/${prev.key}/`}>→ {gName(prev)} بالهجري</a> : <span />}
+    <a class="link" href="/hijri-calendar/">كل الأشهر</a>
+    {next ? <a class="link" href={`/hijri-calendar/${next.key}/`}>{gName(next)} بالهجري ←</a> : <span />}
+  </nav>
+
+  <Faq items={faq} />
+
+  <h2>المصادر</h2>
+  <ul class="sources">
+    <li><a href="https://www.ummulqura.org.sa/en/annual-reference" rel="noopener" target="_blank">تقويم أم القرى</a></li>
+    <li><a href="https://unicode-org.github.io/icu/userguide/datetime/calendar/" rel="noopener" target="_blank">ICU: التقاويم المدعومة في المتصفحات (islamic-umalqura)</a></li>
+  </ul>
+</Page>
+
+<script>
+  import { localTodayISO } from '../../lib/calc/core';
+  const row = document.querySelector<HTMLElement>(`[data-cal] tr[data-iso="${localTodayISO()}"]`);
+  if (row) { row.classList.add('today'); row.setAttribute('aria-current', 'date'); }
+</script>
+
+<style>
+  .cal-nav { display: flex; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; margin: var(--s-6) 0; }
+  .cal-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>
