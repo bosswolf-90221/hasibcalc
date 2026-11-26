@@ -1,17 +1,20 @@
 ---
 // Days-left counter for a fixed date. Rendered at build, refreshed in the browser with the visitor's local date.
+// Optional `next`: once the date has passed, count to the next occurrence instead, with its own label and note.
 import { odo } from '../lib/format';
 import { toISODate, daysBetween } from '../lib/calc/core';
-export interface Props { target: string; label: string; note: string; today: string; done: string }
-const { target, label, note, today, done } = Astro.props;
-const left = daysBetween(new Date(toISODate(new Date()) + 'T00:00:00Z'), new Date(target + 'T00:00:00Z'));
+export interface Props { target: string; label: string; note: string; today: string; done: string; next?: { target: string; label: string; note: string } }
+const { target, label, note, today, done, next } = Astro.props;
+const dayLeft = (t: string) => daysBetween(new Date(toISODate(new Date()) + 'T00:00:00Z'), new Date(t + 'T00:00:00Z'));
+const after = !!next && dayLeft(target) < 0;
+const left = dayLeft(after ? next!.target : target);
 const unit = (n: number) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? 'أيام' : 'يوماً');
 ---
-<div class="countdown" data-countdown={target} data-today={today} data-done={done} role="status" aria-live="polite">
-  <p class="cd-label" data-cd="label">{left > 0 ? label : left === 0 ? today : done}</p>
+<div class="countdown" data-countdown={target} data-today={today} data-done={done} data-label={label} data-note={note} data-next={next?.target} data-next-label={next?.label} data-next-note={next?.note} role="status" aria-live="polite">
+  <p class="cd-label" data-cd="label">{after ? next!.label : left > 0 ? label : left === 0 ? today : done}</p>
   <p class="cd-value"><span class="odo" data-cd="value" set:html={odo(String(Math.max(left, 0)))} /><span class="cd-unit" data-cd="unit">{left > 0 ? unit(left) : ''}</span></p>
   <p class="cd-clock" data-cd="clock" hidden aria-hidden="true"></p>
-  <p class="cd-note" data-cd="note">{note}</p>
+  <p class="cd-note" data-cd="note">{after ? next!.note : note}</p>
 </div>
 
 <script>
@@ -20,14 +23,23 @@ const unit = (n: number) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان
   const unit = (n: number) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? 'أيام' : 'يوماً');
   for (const box of document.querySelectorAll<HTMLElement>('[data-countdown]')) {
     const $ = (k: string) => box.querySelector<HTMLElement>(`[data-cd="${k}"]`)!;
-    const left = daysBetween(new Date(localTodayISO() + 'T00:00:00Z'), new Date(box.dataset.countdown + 'T00:00:00Z'));
+    const dayLeft = (t: string) => daysBetween(new Date(localTodayISO() + 'T00:00:00Z'), new Date(t + 'T00:00:00Z'));
+    let target = box.dataset.countdown!;
+    const after = !!box.dataset.next && dayLeft(target) < 0;
+    if (after) {
+      target = box.dataset.next!;
+      $('label').textContent = box.dataset.nextLabel!;
+      $('note').textContent = box.dataset.nextNote!;
+    }
+    const left = dayLeft(target);
     $('value').innerHTML = odo(String(Math.max(left, 0)));
     $('unit').textContent = left > 0 ? unit(left) : '';
-    if (left === 0) $('label').textContent = box.dataset.today!;
-    if (left < 0) $('label').textContent = box.dataset.done!;
+    if (!after && left === 0) $('label').textContent = box.dataset.today!;
+    if (!after && left < 0) $('label').textContent = box.dataset.done!;
+    if (!after && box.dataset.next) { $('note').textContent = box.dataset.note!; if (left > 0) $('label').textContent = box.dataset.label!; }
     // exact time left to the start of the day (visitor's clock), ticking every second
     if (left > 0) {
-      const [y, m, d] = box.dataset.countdown!.split('-').map(Number);
+      const [y, m, d] = target.split('-').map(Number);
       const end = new Date(y, m - 1, d).getTime();
       const clock = $('clock');
       const pad = (n: number) => String(n).padStart(2, '0');

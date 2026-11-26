@@ -1,5 +1,5 @@
 # Browser interaction checks against the built site (python + playwright). Dev aid; run with the site served on :4321.
-import re, sys
+import re, sys, datetime
 from playwright.sync_api import sync_playwright
 import os
 sys.stdout.reconfigure(encoding='utf-8')
@@ -333,6 +333,15 @@ with sync_playwright() as p:
         pg.goto(B + f'/guides/{g}/'); pg.wait_for_timeout(300)
         v = pg.locator('[data-countdown] [data-cd="value"] .sr-only').first.text_content().strip()
         check(f'countdown {g}: shows a number', v.isdigit(), v)
+    # after the event the countdown moves to next year's date (visitor's clock set to 10 Dec 2026)
+    cp = ctx.new_page()
+    cp.clock.set_fixed_time(datetime.datetime(2026, 12, 10, 12, 0))
+    for g, lab in [('white-friday-2026', 'الجمعة البيضاء 2027'), ('uae-national-day-2026', 'اليوم الوطني الإماراتي 56')]:
+        cp.goto(B + f'/guides/{g}/'); cp.wait_for_timeout(300)
+        t = cp.locator('[data-countdown] [data-cd="label"]').first.text_content()
+        n = cp.locator('[data-countdown] [data-cd="value"] .sr-only').first.text_content().strip()
+        check(f'countdown {g}: after the date counts to next year', lab in t and n.isdigit() and 300 < int(n) < 365, f'{t} {n}')
+    cp.close()
     check('preview image per page', pg.locator('meta[property="og:image"]').get_attribute('content').endswith('/og/g-new-year-2027.png'))
 
     for slug, day in [('salary-saudi', '27'), ('salary-uae', '1')]:

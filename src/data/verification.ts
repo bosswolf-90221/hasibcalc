@@ -59,7 +59,7 @@ export const VERIFICATION: Record<string, Verification> = {
   'guide:age-in-hijri': partial,
   'guide:ramadan-1448': partial, // sighting decisions are announced later
   'guide:new-year-2027': partial, // 1 Muharram 1449 was not confirmed officially
-  'guide:uae-national-day-2026': partial, // no 2026 circular found yet
+  'guide:uae-national-day-2026': { basis: 'official', verified: '2026-11-26' }, // MoHRE and FAHR circulars of 13 Nov 2026
   'guide:white-friday-2026': math,
 };
 
