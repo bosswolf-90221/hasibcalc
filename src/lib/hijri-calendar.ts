@@ -9,7 +9,7 @@ import { HIJRI_MONTHS, WEEKDAYS, fromHijri, hijriMonthLength, toHijri, type HDat
  * Range: January 2026 to December 2027. Extend FIRST/LAST before the end of 2027.
  */
 /** When these pages' text last changed (sitemap lastmod). */
-export const HIJRI_CALENDAR_UPDATED = '2026-11-17';
+export const HIJRI_CALENDAR_UPDATED = '2026-11-30';
 
 export const G_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const FIRST = { y: 2026, m: 1 };

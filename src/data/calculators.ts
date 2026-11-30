@@ -173,7 +173,7 @@ export const CALCULATORS: CalculatorMeta[] = [
     categories: ['dates'],
     terms: ['الشهر الهجري', 'أي شهر هجري الآن', 'السنة الهجرية', 'هجري', 'الهجري', 'ميلادي', 'تحويل التاريخ', 'تاريخ اليوم', 'أم القرى', 'التقويم', 'رمضان', 'hijri'],
     related: ['hijri-age', 'days-between', 'age', 'pregnancy'],
-    updated: '2026-11-17',
+    updated: '2026-11-30',
   },
   {
     slug: 'hijri-age',
