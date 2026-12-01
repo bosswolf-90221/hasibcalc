@@ -327,7 +327,7 @@ export const CALCULATORS: CalculatorMeta[] = [
     categories: ['study'],
     terms: ['المعدل', 'المعدل التراكمي', 'المعدل الفصلي', 'gpa', 'جي بي ايه', 'الجامعة', 'حساب المعدل', 'من 5', 'من 4', 'ساعات', 'تقدير'],
     related: ['gpa-target', 'percentage', 'age', 'days-between'],
-    updated: '2026-11-04',
+    updated: '2026-12-01',
   },
   {
     slug: 'gpa-target',
